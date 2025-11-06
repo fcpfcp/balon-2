@@ -4,6 +4,17 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Balon Patlatma Oyunu 🎈</title>
+
+  <!-- 🟣 Farcaster Frame Meta Etiketleri -->
+  <meta property="fc:frame" content="vNext" />
+  <meta property="fc:frame:image" content="https://senin-domainin.com/preview.png" />
+  <meta property="fc:frame:button:1" content="Balonları Patlat 🎈" />
+  <meta property="fc:frame:post_url" content="https://senin-domainin.com/api/start" />
+  <meta property="og:title" content="Balon Patlatma Oyunu 🎈" />
+  <meta property="og:description" content="Dokun, patlat, puan topla! Bonus ve bomba balonlara dikkat!" />
+  <meta property="og:image" content="https://senin-domainin.com/preview.png" />
+  <meta property="twitter:card" content="summary_large_image" />
+
   <style>
     :root{--bg:#0f1724;--panel:#0b1220;--accent:#3ddc84;--muted:#94a3b8}
     *{box-sizing:border-box}
@@ -19,31 +30,15 @@
     button:active{transform:translateY(1px)}
     #gameCanvas{display:block;width:100%;height:60vh;background:linear-gradient(180deg,#052032 0%,#083146 100%);border-radius:12px;margin-top:12px;touch-action:none;transition:box-shadow .3s ease}
     .controls{display:flex;gap:8px;flex-wrap:wrap}
-    .small{font-size:13px;color:var(--muted)}
     footer{margin-top:8px;color:var(--muted);font-size:13px;text-align:center}
     @media(min-width:900px){#gameCanvas{height:70vh}}
-    /* ✨ CSS animasyonlar */
     @keyframes popFlash {
       0% {box-shadow:0 0 0 rgba(255,255,255,0);}
       50% {box-shadow:0 0 40px rgba(255,255,255,0.3);}
       100% {box-shadow:0 0 0 rgba(255,255,255,0);}
     }
-    .flash {
-      animation: popFlash 0.4s ease;
-    }
-
-    /* 🏆 Skor tablosu popup */
-    .leaderboard {
-      background:rgba(0,0,0,0.8);
-      color:#fff;
-      border-radius:12px;
-      padding:12px 16px;
-      max-width:300px;
-      margin:12px auto;
-      text-align:left;
-      font-size:14px;
-      display:none;
-    }
+    .flash {animation: popFlash 0.4s ease;}
+    .leaderboard {background:rgba(0,0,0,0.8);color:#fff;border-radius:12px;padding:12px 16px;max-width:300px;margin:12px auto;text-align:left;font-size:14px;display:none;}
     .leaderboard h3{margin:4px 0 8px;font-size:16px;text-align:center;}
     .leaderboard ul{list-style:none;padding:0;margin:0}
     .leaderboard li{padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.1)}
@@ -81,42 +76,25 @@
   </div>
 
   <script>
-  const canvas = document.getElementById('gameCanvas');
-  const ctx = canvas.getContext('2d');
-  const scoreEl = document.getElementById('score');
-  const livesEl = document.getElementById('lives');
-  const levelEl = document.getElementById('level');
-  const startBtn = document.getElementById('startBtn');
-  const pauseBtn = document.getElementById('pauseBtn');
-  const restartBtn = document.getElementById('restartBtn');
-  const muteBtn = document.getElementById('muteBtn');
-  const leaderBtn = document.getElementById('leaderBtn');
-  const leaderBoardEl = document.getElementById('leaderboard');
-  const leaderList = document.getElementById('leaderList');
+  const canvas=document.getElementById('gameCanvas'),ctx=canvas.getContext('2d');
+  const scoreEl=document.getElementById('score'),livesEl=document.getElementById('lives'),levelEl=document.getElementById('level');
+  const startBtn=document.getElementById('startBtn'),pauseBtn=document.getElementById('pauseBtn'),restartBtn=document.getElementById('restartBtn'),muteBtn=document.getElementById('muteBtn'),leaderBtn=document.getElementById('leaderBtn');
+  const leaderBoardEl=document.getElementById('leaderboard'),leaderList=document.getElementById('leaderList');
 
-  let score = 0, lives = 5, level = 1;
-  let running = false, paused = false, muted = false;
-  let spawnInterval = 1200, lastSpawn = 0, balloons = [], lastTime = 0, popParticles = [];
+  let score=0,lives=5,level=1,running=false,paused=false,muted=false;
+  let spawnInterval=1200,lastSpawn=0,balloons=[],lastTime=0,popParticles=[];
 
-  // 🎵 Ses
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  let audioCtx;
-  function ensureAudio(){ if(!audioCtx) audioCtx = new AudioCtx(); }
-  function playPop(){ if(muted) return; ensureAudio(); const o=audioCtx.createOscillator();const g=audioCtx.createGain();o.type='sine';o.frequency.value=600+Math.random()*300;g.gain.value=0.08;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.06);}
-  function playMiss(){ if(muted) return; ensureAudio(); const o=audioCtx.createOscillator();const g=audioCtx.createGain();o.type='square';o.frequency.value=160;g.gain.value=0.06;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.12);}
-
-  // 🧩 Yardımcılar
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;let audioCtx;
+  function ensureAudio(){if(!audioCtx)audioCtx=new AudioCtx();}
+  function playPop(){if(muted)return;ensureAudio();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=600+Math.random()*300;g.gain.value=0.08;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.06);}
+  function playMiss(){if(muted)return;ensureAudio();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='square';o.frequency.value=160;g.gain.value=0.06;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.12);}
   function rand(min,max){return Math.random()*(max-min)+min;}
-  function resizeCanvas(){const ratio=window.devicePixelRatio||1;const w=canvas.clientWidth;const h=canvas.clientHeight;canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);}
+  function resizeCanvas(){const ratio=window.devicePixelRatio||1;const w=canvas.clientWidth,h=canvas.clientHeight;canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);}
   window.addEventListener('resize',resizeCanvas);resizeCanvas();
 
-  class Balloon{
-    constructor(x,y,r,speed,color,type="normal"){this.x=x;this.y=y;this.r=r;this.speed=speed;this.color=color;this.type=type;this.popped=false;}
+  class Balloon{constructor(x,y,r,speed,color,type="normal"){this.x=x;this.y=y;this.r=r;this.speed=speed;this.color=color;this.type=type;this.popped=false;}
     update(dt){this.y-=this.speed*dt;if(this.y+this.r<-10)this.offscreen=true;}
-    draw(ctx){
-      ctx.beginPath();
-      ctx.ellipse(this.x,this.y,this.r,this.r*1.1,0,0,Math.PI*2);
-      ctx.fillStyle=this.color; ctx.fill();
+    draw(ctx){ctx.beginPath();ctx.ellipse(this.x,this.y,this.r,this.r*1.1,0,0,Math.PI*2);ctx.fillStyle=this.color;ctx.fill();
       if(this.type==="bonus"){ctx.fillStyle="gold";ctx.font="bold 20px sans-serif";ctx.fillText("🎁",this.x-10,this.y+5);}
       if(this.type==="bomb"){ctx.fillStyle="red";ctx.font="bold 20px sans-serif";ctx.fillText("💣",this.x-10,this.y+5);}
     }
@@ -125,98 +103,30 @@
 
   class Particle{constructor(x,y,dx,dy,s,t){this.x=x;this.y=y;this.dx=dx;this.dy=dy;this.s=s;this.t=t;}update(dt){this.x+=this.dx*dt;this.y+=this.dy*dt;this.t-=dt;}draw(ctx){ctx.globalAlpha=Math.max(0,this.t);ctx.fillRect(this.x-this.s/2,this.y-this.s/2,this.s,this.s);ctx.globalAlpha=1;}}
 
-  function spawnBalloon(){
-    const w=canvas.clientWidth;const r=rand(18,44)*(1-Math.min(0.6,(level-1)*0.06));
-    const x=rand(r,w-r);const y=canvas.clientHeight+r+10;
-    const speed=rand(30,55)+(level-1)*6;
-    const colors=['#ff6b6b','#ffd166','#6bf178','#7ad0ff','#c38fff','#ff7ab6'];
-    let color=colors[Math.floor(Math.random()*colors.length)];
-    let type="normal";
-    const roll=Math.random();
-    if(roll<0.07){type="bonus";color="gold";} else if(roll<0.13){type="bomb";color="#900";}
-    balloons.push(new Balloon(x,y,r,speed,color,type));
-  }
+  function spawnBalloon(){const w=canvas.clientWidth;const r=rand(18,44)*(1-Math.min(0.6,(level-1)*0.06));const x=rand(r,w-r);const y=canvas.clientHeight+r+10;const speed=rand(30,55)+(level-1)*6;const colors=['#ff6b6b','#ffd166','#6bf178','#7ad0ff','#c38fff','#ff7ab6'];let color=colors[Math.floor(Math.random()*colors.length)],type="normal";const roll=Math.random();if(roll<0.07){type="bonus";color="gold";}else if(roll<0.13){type="bomb";color="#900";}balloons.push(new Balloon(x,y,r,speed,color,type));}
 
-  function draw(){
-    const w=canvas.clientWidth,h=canvas.clientHeight;
-    ctx.clearRect(0,0,w,h);
-    const grd=ctx.createLinearGradient(0,0,0,h);grd.addColorStop(0,'#052032');grd.addColorStop(1,'#083146');
-    ctx.fillStyle=grd;ctx.fillRect(0,0,w,h);
-    balloons.forEach(b=>b.draw(ctx));
-    ctx.fillStyle='rgba(255,255,255,0.9)';
-    popParticles.forEach(p=>p.draw(ctx));
-  }
+  function draw(){const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);const grd=ctx.createLinearGradient(0,0,0,h);grd.addColorStop(0,'#052032');grd.addColorStop(1,'#083146');ctx.fillStyle=grd;ctx.fillRect(0,0,w,h);balloons.forEach(b=>b.draw(ctx));ctx.fillStyle='rgba(255,255,255,0.9)';popParticles.forEach(p=>p.draw(ctx));}
 
-  function updateGame(time){
-    if(!running||paused){lastTime=time;requestAnimationFrame(updateGame);return;}
-    const dt=Math.min(0.05,(time-lastTime)/1000);lastTime=time;
-    if(time-lastSpawn>spawnInterval){spawnBalloon();lastSpawn=time;}
-    balloons.forEach(b=>b.update(dt));
-    balloons=balloons.filter(b=>{
-      if(b.offscreen&&!b.popped){lives--;updateHud();playMiss();if(lives<=0){endGame();}return false;}
-      return !b.popped;
-    });
-    popParticles.forEach(p=>p.update(dt));
-    popParticles=popParticles.filter(p=>p.t>0);
-    if(score>=10+(level-1)*10){level++;spawnInterval=Math.max(400,spawnInterval-100);}
-    draw();requestAnimationFrame(updateGame);
-  }
+  function updateGame(time){if(!running||paused){lastTime=time;requestAnimationFrame(updateGame);return;}const dt=Math.min(0.05,(time-lastTime)/1000);lastTime=time;if(time-lastSpawn>spawnInterval){spawnBalloon();lastSpawn=time;}balloons.forEach(b=>b.update(dt));balloons=balloons.filter(b=>{if(b.offscreen&&!b.popped){lives--;updateHud();playMiss();if(lives<=0){endGame();}return false;}return !b.popped;});popParticles.forEach(p=>p.update(dt));popParticles=popParticles.filter(p=>p.t>0);if(score>=10+(level-1)*10){level++;spawnInterval=Math.max(400,spawnInterval-100);}draw();requestAnimationFrame(updateGame);}
 
-  function popBalloonAt(px,py){
-    for(let i=balloons.length-1;i>=0;i--){
-      const b=balloons[i];
-      if(b.contains(px,py)){
-        b.popped=true;
-        canvas.classList.add('flash');setTimeout(()=>canvas.classList.remove('flash'),200);
-        if(b.type==="bonus"){score+=50;playPop();}
-        else if(b.type==="bomb"){score-=30;lives--;playMiss();}
-        else {score+=10;playPop();}
-        for(let k=0;k<10;k++)popParticles.push(new Particle(b.x,b.y,rand(-120,120),rand(-120,120),rand(2,5),rand(0.4,0.9)));
-        updateHud();return;
-      }
-    }
-  }
+  function popBalloonAt(px,py){for(let i=balloons.length-1;i>=0;i--){const b=balloons[i];if(b.contains(px,py)){b.popped=true;canvas.classList.add('flash');setTimeout(()=>canvas.classList.remove('flash'),200);if(b.type==="bonus"){score+=50;playPop();}else if(b.type==="bomb"){score-=30;lives--;playMiss();}else{score+=10;playPop();}for(let k=0;k<10;k++)popParticles.push(new Particle(b.x,b.y,rand(-120,120),rand(-120,120),rand(2,5),rand(0.4,0.9)));updateHud();return;}}}
 
   function updateHud(){scoreEl.textContent=score;livesEl.textContent=lives;levelEl.textContent=level;}
-
   function startGame(){running=true;paused=false;score=0;lives=5;level=1;spawnInterval=1200;balloons=[];popParticles=[];lastTime=performance.now();updateHud();requestAnimationFrame(updateGame);}
-  function endGame(){
-    running=false;updateHud();saveScore(score);
-    setTimeout(()=>{alert('Oyun bitti! Skorunuz: '+score);},200);
-  }
-
+  function endGame(){running=false;updateHud();saveScore(score);setTimeout(()=>{alert('Oyun bitti! Skorunuz: '+score);},200);}
   function togglePause(){if(!running)return;paused=!paused;pauseBtn.textContent=paused?'Devam Et':'Duraklat';}
   function restartGame(){running=false;setTimeout(()=>startGame(),200);}
   function toggleMute(){muted=!muted;muteBtn.textContent=muted?'Sesi Aç':'Sesi Kapat';}
-
   function getEventPos(e){const rect=canvas.getBoundingClientRect();if(e.touches&&e.touches.length>0){return{x:e.touches[0].clientX-rect.left,y:e.touches[0].clientY-rect.top};}return{x:e.clientX-rect.left,y:e.clientY-rect.top};}
   canvas.addEventListener('pointerdown',e=>{e.preventDefault();if(!running||paused)return;const p=getEventPos(e);popBalloonAt(p.x,p.y);});
-
   startBtn.onclick=()=>{if(!running)startGame();};
   pauseBtn.onclick=()=>togglePause();
   restartBtn.onclick=()=>restartGame();
   muteBtn.onclick=()=>toggleMute();
   leaderBtn.onclick=()=>toggleLeaderboard();
-
-  // 🏆 Skor tablosu
-  function saveScore(s){
-    const scores=JSON.parse(localStorage.getItem('scores')||'[]');
-    scores.push(s);scores.sort((a,b)=>b-a);
-    localStorage.setItem('scores',JSON.stringify(scores.slice(0,5)));
-  }
-  function toggleLeaderboard(){
-    if(leaderBoardEl.style.display==='block'){leaderBoardEl.style.display='none';return;}
-    const scores=JSON.parse(localStorage.getItem('scores')||'[]');
-    leaderList.innerHTML=scores.length?scores.map((s,i)=>`<li>${i+1}. ${s} puan</li>`).join(''):`<li>Henüz skor yok</li>`;
-    leaderBoardEl.style.display='block';
-  }
-
-  window.addEventListener('keydown',e=>{
-    if(e.key==='p')togglePause();
-    if(e.key==='m')toggleMute();
-    if(e.key===' ')restartGame();
-  });
-
+  function saveScore(s){const scores=JSON.parse(localStorage.getItem('scores')||'[]');scores.push(s);scores.sort((a,b)=>b-a);localStorage.setItem('scores',JSON.stringify(scores.slice(0,5)));}
+  function toggleLeaderboard(){if(leaderBoardEl.style.display==='block'){leaderBoardEl.style.display='none';return;}const scores=JSON.parse(localStorage.getItem('scores')||'[]');leaderList.innerHTML=scores.length?scores.map((s,i)=>`<li>${i+1}. ${s} puan</li>`).join(''):`<li>Henüz skor yok</li>`;leaderBoardEl.style.display='block';}
+  window.addEventListener('keydown',e=>{if(e.key==='p')togglePause();if(e.key==='m')toggleMute();if(e.key===' ')restartGame();});
   draw();
   </script>
 </body>
